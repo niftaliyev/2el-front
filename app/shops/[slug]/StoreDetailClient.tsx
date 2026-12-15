@@ -6,7 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { storeService } from '@/services/store.service';
 import { StoreDetail, StoreAdItem } from '@/types/api';
-import { getImageUrl, formatPrice, formatRelativeTime } from '@/lib/utils';
+import { getImageUrl, formatPrice, formatRelativeTime, formatAzPhoneDisplay, formatAzPhoneForTel } from '@/lib/utils';
 import ProductGrid from '@/components/features/products/ProductGrid';
 import { useScrollDirection } from '@/hooks/useScrollDirection';
 import { Product } from '@/types';
@@ -489,9 +489,9 @@ export default function StoreDetailClient({ initialStore, slug }: { initialStore
                   <div className="flex-1 min-w-0">
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 mb-0.5">{t('auth.phoneNumber')}</p>
                     <div className="space-y-1 mt-0.5">
-                      <a href={`tel:${store.contactNumber.replace(/\s+/g, '')}`} className="block text-sm font-semibold text-gray-800 hover:text-primary transition-colors">{store.contactNumber}</a>
-                      {store.contactNumber2 && <a href={`tel:${store.contactNumber2.replace(/\s+/g, '')}`} className="block text-sm font-semibold text-gray-800 hover:text-primary transition-colors">{store.contactNumber2}</a>}
-                      {store.contactNumber3 && <a href={`tel:${store.contactNumber3.replace(/\s+/g, '')}`} className="block text-sm font-semibold text-gray-800 hover:text-primary transition-colors">{store.contactNumber3}</a>}
+                      <a href={`tel:${formatAzPhoneForTel(store.contactNumber)}`} className="block text-sm font-semibold text-gray-800 hover:text-primary transition-colors">{formatAzPhoneDisplay(store.contactNumber)}</a>
+                      {store.contactNumber2 && <a href={`tel:${formatAzPhoneForTel(store.contactNumber2)}`} className="block text-sm font-semibold text-gray-800 hover:text-primary transition-colors">{formatAzPhoneDisplay(store.contactNumber2)}</a>}
+                      {store.contactNumber3 && <a href={`tel:${formatAzPhoneForTel(store.contactNumber3)}`} className="block text-sm font-semibold text-gray-800 hover:text-primary transition-colors">{formatAzPhoneDisplay(store.contactNumber3)}</a>}
                     </div>
                   </div>
                 </div>
@@ -720,7 +720,7 @@ export default function StoreDetailClient({ initialStore, slug }: { initialStore
           {isFollowing ? t('storeDetail.followed') : t('storeDetail.followStore')}
         </button>
         <a
-          href={`tel:${store.contactNumber.replace(/\s+/g, '')}`}
+          href={`tel:${formatAzPhoneForTel(store.contactNumber)}`}
           className="flex-1 flex items-center justify-center gap-2 h-12 bg-[#22C55E] text-white rounded-xl font-semibold uppercase text-xs shadow-md shadow-green-500/10 active:scale-95 transition-all"
         >
           <span className="material-symbols-outlined !text-[18px]">call</span>

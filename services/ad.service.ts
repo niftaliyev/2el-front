@@ -42,6 +42,8 @@ export interface SearchParams {
   isNew?: boolean;
   sortBy?: string;
   isDeliverable?: boolean;
+  isStore?: boolean;
+  phoneNumberPattern?: string;
   [key: string]: any;
 }
 
@@ -161,10 +163,10 @@ class AdService {
     formData.append('Email', adData.Email);
     formData.append('Description', adData.Description);
     if (adData.DynamicFieldsJson) formData.append('DynamicFieldsJson', adData.DynamicFieldsJson);
-    
+
     // In update, images sent are new images
     adData.Images.forEach((img) => formData.append('NewImages', img));
-    
+
     // Append deleted image IDs if any
     if (adData.DeletedImageIds) {
       adData.DeletedImageIds.forEach(imgId => formData.append('DeletedImageIds', imgId));
@@ -175,7 +177,7 @@ class AdService {
     } else if (adData.NewMainImageIndex !== undefined) {
       formData.append('NewMainImageIndex', adData.NewMainImageIndex.toString());
     }
-    
+
     await axiosInstance.put(`/ad/${id}`, formData);
   }
 
@@ -379,7 +381,7 @@ class AdService {
     if (!authService.isAuthenticated()) return;
     const favs = this.getLocalFavourites();
     if (favs.length === 0) return;
-    
+
     for (const adId of favs) {
       try {
         await axiosInstance.get('/favourites/add', { params: { adId } });

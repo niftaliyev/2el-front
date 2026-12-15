@@ -6,7 +6,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation, Pagination, Thumbs, FreeMode } from 'swiper/modules';
 import type { Swiper as SwiperType } from 'swiper';
-import { formatPrice, getImageUrl, generateSlug, formatNumberSafe } from '@/lib/utils';
+import { formatPrice, getImageUrl, generateSlug, formatNumberSafe, formatAzPhoneDisplay, formatAzPhoneMasked, formatAzPhoneForTel, formatAzPhoneForWhatsApp } from '@/lib/utils';
 import { adService } from '@/services/ad.service';
 import { AdDetail } from '@/types/api';
 import { Product } from '@/types';
@@ -811,26 +811,26 @@ export default function ProductDetailContent({ id, initialProduct }: { id: strin
                           <div className="flex flex-col gap-1.5 min-h-[1.5rem] justify-center">
                             {showFullPhone ? (
                               <a
-                                href={`tel:${product.phoneNumber.replace(/\s+/g, '')}`}
+                                href={`tel:${formatAzPhoneForTel(product.phoneNumber)}`}
                                 className="text-gray-900 font-black text-xl tracking-tight leading-none hover:text-primary transition-colors"
                               >
-                                {product.phoneNumber}
+                                {formatAzPhoneDisplay(product.phoneNumber)}
                               </a>
                             ) : (
                               <span className="text-gray-900 font-black text-xl tracking-tight leading-none cursor-pointer" onClick={() => setShowFullPhone(true)}>
-                                {product.phoneNumber.replace(/(\+994|0)(\d{2})(\d{3})(\d{2})(\d{2})/, '$1 $2 *** ** **')}
+                                {formatAzPhoneMasked(product.phoneNumber)}
                               </span>
                             )}
                             {showFullPhone && (product.contactNumber2 || product.contactNumber3) && (
                               <div className="flex flex-col gap-1.5 mt-1 border-t border-gray-200/50 pt-2 animate-in fade-in duration-300">
                                 {product.contactNumber2 && (
-                                  <a href={`tel:${product.contactNumber2.replace(/\s+/g, '')}`} className="text-gray-900 font-extrabold text-lg tracking-tight leading-none hover:text-primary transition-colors">
-                                    {product.contactNumber2}
+                                  <a href={`tel:${formatAzPhoneForTel(product.contactNumber2)}`} className="text-gray-900 font-extrabold text-lg tracking-tight leading-none hover:text-primary transition-colors">
+                                    {formatAzPhoneDisplay(product.contactNumber2)}
                                   </a>
                                 )}
                                 {product.contactNumber3 && (
-                                  <a href={`tel:${product.contactNumber3.replace(/\s+/g, '')}`} className="text-gray-900 font-extrabold text-lg tracking-tight leading-none hover:text-primary transition-colors">
-                                    {product.contactNumber3}
+                                  <a href={`tel:${formatAzPhoneForTel(product.contactNumber3)}`} className="text-gray-900 font-extrabold text-lg tracking-tight leading-none hover:text-primary transition-colors">
+                                    {formatAzPhoneDisplay(product.contactNumber3)}
                                   </a>
                                 )}
                               </div>
@@ -846,7 +846,7 @@ export default function ProductDetailContent({ id, initialProduct }: { id: strin
                             <span className="material-symbols-outlined !text-[18px]">chat</span>
                             <span>{t('product.sendMessage')}</span>
                           </button>
-                          <a href={`https://wa.me/${product.phoneNumber.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className="w-full flex items-center justify-center rounded-xl h-12 bg-[#25D366] text-white text-[13px] font-black uppercase gap-2.5 hover:bg-[#20ba59] shadow-lg shadow-green-500/20">
+                          <a href={`https://wa.me/${formatAzPhoneForWhatsApp(product.phoneNumber)}`} target="_blank" rel="noopener noreferrer" className="w-full flex items-center justify-center rounded-xl h-12 bg-[#25D366] text-white text-[13px] font-black uppercase gap-2.5 hover:bg-[#20ba59] shadow-lg shadow-green-500/20">
                             <i className="fa-brands fa-whatsapp text-xl"></i>
                             <span>WhatsApp</span>
                           </a>
@@ -1040,7 +1040,7 @@ export default function ProductDetailContent({ id, initialProduct }: { id: strin
       >
         {showFullPhone ? (
           <a
-            href={`tel:${product.phoneNumber.replace(/\s+/g, '')}`}
+            href={`tel:${formatAzPhoneForTel(product.phoneNumber)}`}
             className="flex-1 flex items-center justify-center gap-2 h-14 bg-[#22C55E] text-white rounded-2xl font-black uppercase text-sm shadow-[0_10px_25px_rgba(34,197,94,0.3)] active:scale-95 transition-all"
           >
             <span className="material-symbols-outlined !text-[20px]">call</span>

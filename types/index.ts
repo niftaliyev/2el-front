@@ -81,6 +81,8 @@ export interface SearchFilters {
   condition?: Product['condition'];
   sortBy?: string;
   isDeliverable?: boolean;
+  isStore?: boolean;
+  phoneNumberPattern?: string;
   dynamicProperties?: Record<string, string>;
   userId?: string;
   page?: number;

@@ -10,7 +10,7 @@ import Textarea from '@/components/ui/Textarea';
 import { adService } from '@/services/ad.service';
 import { accountService, AdPlacementLimit } from '@/services/account.service';
 import { CategoryDto, CategoryFieldDto, LookupItem, PackageItem } from '@/types/api';
-import { parseCurrency } from '@/lib/utils';
+import { parseCurrency, formatAzPhoneInput, normalizeAzPhoneForSubmit } from '@/lib/utils';
 import PromotionPackages from '@/components/listings/PromotionPackages';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -123,7 +123,7 @@ export default function CreateListingPage() {
           ...prev,
           name: info.fullName || prev.name,
           email: info.email || prev.email,
-          phone: info.phoneNumber || prev.phone,
+          phone: info.phoneNumber ? formatAzPhoneInput(info.phoneNumber) : prev.phone,
         }));
       } catch (err) {
         // User not logged in or no contact info - ignore
@@ -328,7 +328,10 @@ export default function CreateListingPage() {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData(prev => ({
+      ...prev,
+      [name]: name === 'phone' ? formatAzPhoneInput(value) : value,
+    }));
   };
 
   const handleImageUpload = (files: FileList | null) => {
@@ -483,7 +486,7 @@ export default function CreateListingPage() {
         Price: parseCurrency(formData.price),
         IsDeliverable: formData.isDeliverable,
         IsNew: formData.isNew,
-        PhoneNumber: formData.phone,
+        PhoneNumber: normalizeAzPhoneForSubmit(formData.phone),
         AdTypeId: formData.adTypeId,
         Title: formData.title,
         Images: images,
@@ -1000,10 +1003,12 @@ export default function CreateListingPage() {
               <Input
                 label={t('createAd.phone')}
                 type="tel"
+                inputMode="tel"
                 name="phone"
                 value={formData.phone}
                 onChange={handleInputChange}
-                placeholder="+994 XX XXX XX XX"
+                placeholder="(000) 000-00-00"
+                maxLength={15}
                 required
               />
             </div>
