@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { storeService } from '@/services/store.service';
 import { adService } from '@/services/ad.service';
 import { StoreListItem } from '@/types/api';
-import { getImageUrl } from '@/lib/utils';
+import { getImageUrl, formatAzPhoneDisplay, formatAzPhoneForTel } from '@/lib/utils';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { authService } from '@/services/auth.service';
 import { toast } from 'sonner';
@@ -596,12 +596,12 @@ export default function ShopsClientContent() {
                         >
                           {!hasMultiplePhones && revealedPhoneNumbers.has(store.id) ? (
                             <a
-                              href={`tel:${store.contactNumber}`}
+                              href={`tel:${formatAzPhoneForTel(store.contactNumber)}`}
                               onClick={(e) => e.stopPropagation()}
                               className="text-primary hover:underline flex items-center gap-1 truncate w-full justify-center px-1"
                             >
                               <span className="material-symbols-outlined !text-[15px] shrink-0">call</span>
-                              <span className="truncate">{store.contactNumber}</span>
+                              <span className="truncate">{formatAzPhoneDisplay(store.contactNumber)}</span>
                             </a>
                           ) : (
                             <>
@@ -616,7 +616,7 @@ export default function ShopsClientContent() {
                             {phoneNumbers.map((num, idx) => (
                               <a
                                 key={idx}
-                                href={`tel:${num}`}
+                                href={`tel:${formatAzPhoneForTel(num)}`}
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   setActivePhoneDropdownStoreId(null);
@@ -624,7 +624,7 @@ export default function ShopsClientContent() {
                                 className="flex items-center gap-2.5 px-3.5 py-2.5 hover:bg-gray-50 rounded-xl transition-all text-gray-700 hover:text-primary"
                               >
                                 <span className="material-symbols-outlined text-[#2ec271] !text-[18px] shrink-0">call</span>
-                                <span className="text-sm font-bold tracking-tight truncate">{num}</span>
+                                <span className="text-sm font-bold tracking-tight truncate">{formatAzPhoneDisplay(num)}</span>
                               </a>
                             ))}
                           </div>

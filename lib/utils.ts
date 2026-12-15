@@ -484,3 +484,104 @@ export function getCategorySortOrder(cat: any): number {
 
   return 999;
 }
+
+/**
+ * Extracts 10-digit local Azerbaijani phone number starting with 0 (e.g. "0556548514"),
+ * or returns null if the input doesn't match a standard 9/10/12-digit AZ format.
+ */
+function extractAzLocalDigits(phone?: string | null): string | null {
+  if (!phone) return null;
+  const digits = phone.replace(/\D/g, '');
+  if (digits.startsWith('994') && digits.length === 12) {
+    return '0' + digits.slice(3);
+  }
+  if (digits.length === 9 && !digits.startsWith('0')) {
+    return '0' + digits;
+  }
+  if (digits.length === 10 && digits.startsWith('0')) {
+    return digits;
+  }
+  return null;
+}
+
+/**
+ * Formats an Azerbaijani phone number in tap.az style: (055) 654-85-14
+ */
+export function formatAzPhoneDisplay(phone?: string | null): string {
+  if (!phone) return '';
+  const local = extractAzLocalDigits(phone);
+  if (local) {
+    return `(${local.slice(0, 3)}) ${local.slice(3, 6)}-${local.slice(6, 8)}-${local.slice(8, 10)}`;
+  }
+  return phone;
+}
+
+/**
+ * Formats an Azerbaijani phone number in masked tap.az style: (055) ***-**-**
+ */
+export function formatAzPhoneMasked(phone?: string | null): string {
+  if (!phone) return '';
+  const local = extractAzLocalDigits(phone);
+  if (local) {
+    return `(${local.slice(0, 3)}) ***-**-**`;
+  }
+  return phone.replace(/(\+994|0)(\d{2})(\d{3})(\d{2})(\d{2})/, '(0$2) ***-**-**');
+}
+
+/**
+ * Live input mask for Azerbaijani phone numbers: (0XX) XXX-XX-XX
+ * Handles typing, pasting (+994..., 994..., 055..., 55...), and smooth backspacing.
+ */
+export function formatAzPhoneInput(value: string): string {
+  if (!value) return '';
+  let digits = value.replace(/\D/g, '');
+  if (!digits) return '';
+
+  if (digits.startsWith('994') && digits.length > 9) {
+    digits = '0' + digits.slice(3);
+  }
+  if (!digits.startsWith('0')) {
+    digits = '0' + digits;
+  }
+  digits = digits.slice(0, 10);
+
+  if (digits.length <= 3) return `(${digits}`;
+  if (digits.length <= 6) return `(${digits.slice(0, 3)}) ${digits.slice(3)}`;
+  if (digits.length <= 8) return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+  return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6, 8)}-${digits.slice(8, 10)}`;
+}
+
+/**
+ * Normalizes a formatted phone number back to canonical +994XXXXXXXXX for API submission.
+ */
+export function normalizeAzPhoneForSubmit(phone: string): string {
+  const local = extractAzLocalDigits(phone);
+  if (local) {
+    return `+994${local.slice(1)}`;
+  }
+  return phone.trim();
+}
+
+/**
+ * Formats a phone number for tel: links (+994XXXXXXXXX).
+ */
+export function formatAzPhoneForTel(phone?: string | null): string {
+  if (!phone) return '';
+  const local = extractAzLocalDigits(phone);
+  if (local) {
+    return `+994${local.slice(1)}`;
+  }
+  return phone.replace(/\s+/g, '');
+}
+
+/**
+ * Formats a phone number for WhatsApp wa.me links (994XXXXXXXXX).
+ */
+export function formatAzPhoneForWhatsApp(phone?: string | null): string {
+  if (!phone) return '';
+  const local = extractAzLocalDigits(phone);
+  if (local) {
+    return `994${local.slice(1)}`;
+  }
+  return phone.replace(/\D/g, '');
+}
