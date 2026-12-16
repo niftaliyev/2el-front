@@ -704,6 +704,12 @@ export default function ListingsContent({
     'İş elanları'
   ];
 
+  const EXCLUDED_DELIVERY_ROOT_SLUGS = [
+    'dasinmaz-emlak',
+    'xidmetler-ve-biznes',
+    'is-elanlari'
+  ];
+
   const EXCLUDED_SELLER_TYPE_SLUGS = [
     'is-elanlari',
     'dasinmaz-emlak',
@@ -713,9 +719,16 @@ export default function ListingsContent({
 
   const activeCategoryNameForRules = activeLevel1?.name || activeLevel0?.name || '';
   const isDatingCategory = activeLevel1?.slug === 'tanisliq' || activeLevel0?.slug === 'tanisliq';
+  const isJobsCategory =
+    activeLevel0?.slug === 'is-elanlari' ||
+    activeLevel1?.slug === 'vakansiyalar' ||
+    activeLevel1?.slug === 'is-axtariram';
+  const isExcludedDeliveryRoot = activeLevel0
+    ? EXCLUDED_DELIVERY_ROOT_SLUGS.includes(activeLevel0.slug || '')
+    : false;
   const showPriceFilter = !isDatingCategory;
-  const showDeliveryFilter = !isDatingCategory && (!(filters.subCategoryId || filters.categoryId) || (activeCategoryNameForRules && !EXCLUDED_DELIVERY_CATEGORIES.includes(activeCategoryNameForRules)));
-  const showConditionFilter = !isDatingCategory && (!(filters.subCategoryId || filters.categoryId) || (activeCategoryNameForRules && !EXCLUDED_DELIVERY_CATEGORIES.includes(activeCategoryNameForRules)));
+  const showDeliveryFilter = !isDatingCategory && !isExcludedDeliveryRoot && (!(filters.subCategoryId || filters.categoryId) || (activeCategoryNameForRules && !EXCLUDED_DELIVERY_CATEGORIES.includes(activeCategoryNameForRules)));
+  const showConditionFilter = !isDatingCategory && !isExcludedDeliveryRoot && (!(filters.subCategoryId || filters.categoryId) || (activeCategoryNameForRules && !EXCLUDED_DELIVERY_CATEGORIES.includes(activeCategoryNameForRules)));
   const showSellerTypeFilter =
     !(filters.subCategoryId || filters.categoryId) ||
     ((activeLevel0 ? !EXCLUDED_SELLER_TYPE_SLUGS.includes(activeLevel0.slug) : true) &&
@@ -723,7 +736,9 @@ export default function ListingsContent({
   const isSimCardsCategory = activeLevel1?.slug === 'nomreler-ve-sim-kartlar' || activeLevel0?.slug === 'nomreler-ve-sim-kartlar';
   const subCategoryFilterTitle = isDatingCategory
     ? (t('listings.datingType') || 'Tanışlıq növü')
-    : (t('listings.productCategory') || 'Məhsul kateqoriyası');
+    : isJobsCategory
+      ? (t('listings.jobField') || 'Fəaliyyət sahəsi')
+      : (t('listings.productCategory') || 'Məhsul kateqoriyası');
 
   const selectedSubCategory = filters.subCategoryId
     ? activeSubCategories.find((sc: any) => sc.id === filters.subCategoryId)

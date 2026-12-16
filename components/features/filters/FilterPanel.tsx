@@ -28,6 +28,21 @@ const EXCLUDED_DELIVERY_CATEGORIES = [
   'İş elanları'
 ];
 
+const EXCLUDED_DELIVERY_ROOT_SLUGS = [
+  'dasinmaz-emlak',
+  'xidmetler-ve-biznes',
+  'is-elanlari'
+];
+
+const EXCLUDED_DELIVERY_ROOT_NAMES = [
+  'Daşınmaz əmlak',
+  'Xidmətlər və biznes',
+  'İş elanları',
+  'Недвижимость',
+  'Услуги и бизнес',
+  'Вакансии'
+];
+
 const EXCLUDED_SELLER_TYPE_SLUGS = [
   'is-elanlari',
   'dasinmaz-emlak',
@@ -244,13 +259,26 @@ export default function FilterPanel({
     selectedCategory?.slug === 'tanisliq' ||
     selectedCategoryName === 'Tanışlıq' ||
     selectedCategoryName === 'Знакомства';
+  const isJobsCategory =
+    selectedRootCategory?.slug === 'is-elanlari' ||
+    selectedRootCategory?.name === 'İş elanları' ||
+    selectedRootCategory?.name === 'Вакансии' ||
+    selectedCategory?.slug === 'vakansiyalar' ||
+    selectedCategory?.slug === 'is-axtariram';
   const subCategoryFilterTitle = isDatingCategory
     ? (t('listings.datingType') || 'Tanışlıq növü')
-    : (t('listings.productCategory') || 'Məhsul kateqoriyası');
+    : isJobsCategory
+      ? (t('listings.jobField') || 'Fəaliyyət sahəsi')
+      : (t('listings.productCategory') || 'Məhsul kateqoriyası');
+
+  const isExcludedDeliveryRoot = selectedRootCategory
+    ? EXCLUDED_DELIVERY_ROOT_SLUGS.includes(selectedRootCategory.slug || '') ||
+      EXCLUDED_DELIVERY_ROOT_NAMES.includes(selectedRootCategory.name || '')
+    : false;
 
   const showPriceFilter = !isDatingCategory;
-  const showDeliveryFilter = !isDatingCategory && (!(localFilters.subCategoryId || localFilters.categoryId) || (selectedCategoryName && !EXCLUDED_DELIVERY_CATEGORIES.includes(selectedCategoryName)));
-  const showConditionFilter = !isDatingCategory && (!(localFilters.subCategoryId || localFilters.categoryId) || (selectedCategoryName && !EXCLUDED_DELIVERY_CATEGORIES.includes(selectedCategoryName)));
+  const showDeliveryFilter = !isDatingCategory && !isExcludedDeliveryRoot && (!(localFilters.subCategoryId || localFilters.categoryId) || (selectedCategoryName && !EXCLUDED_DELIVERY_CATEGORIES.includes(selectedCategoryName)));
+  const showConditionFilter = !isDatingCategory && !isExcludedDeliveryRoot && (!(localFilters.subCategoryId || localFilters.categoryId) || (selectedCategoryName && !EXCLUDED_DELIVERY_CATEGORIES.includes(selectedCategoryName)));
   const showSellerTypeFilter =
     !(localFilters.subCategoryId || localFilters.categoryId) ||
     ((selectedRootCategory
